@@ -103,7 +103,7 @@ def pass_json(db: Session, card: LoyaltyCard, business: Business) -> dict:
     if stamps_prog:
         aux.append({"key": "remaining", "label": "TE FALTAN",
                     "value": str(max((program.stamps_required or 0) - card.stamps_balance, 0))})
-    from app.api.v1.public import card_url
+    from app.services.links import card_url
 
     back = [
         {"key": "program", "label": "Programa", "value": program.name},

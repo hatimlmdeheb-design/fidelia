@@ -18,9 +18,10 @@ from app.core import ratelimit
 from app.core.config import settings
 from app.core.db import get_db, rls_scope, set_rls
 from app.core.errors import AppError, NotFound
-from app.core.security import sign, verify_signature
+from app.core.security import verify_signature
 from app.models import Business, BusinessStatus, CardStatus, Customer, LoyaltyCard, LoyaltyProgram, Tenant, TenantStatus
 from app.services import events, qr, storage
+from app.services.links import card_access_key, card_url
 from app.services import loyalty_engine as engine
 from app.services.audit import Actor
 from app.services.customers import (
@@ -53,14 +54,6 @@ def _active_program(db: Session, business: Business) -> LoyaltyProgram:
     if not p:
         raise NotFound("El programa de fidelización no está activo", "program_inactive")
     return p
-
-
-def card_access_key(serial: str) -> str:
-    return sign("card-access", serial, 18)
-
-
-def card_url(serial: str) -> str:
-    return f"{settings.PUBLIC_BASE_URL}/tarjeta/{serial}?k={card_access_key(serial)}"
 
 
 @router.get("/b/{slug}")
@@ -178,15 +171,6 @@ def update_consents(serial: str, body: ConsentUpdate, request: Request, k: str =
 
 
 # ---------------------------------------------------------------- one-click unsubscribe
-def unsubscribe_token(customer_id: uuid.UUID, channel: str) -> str:
-    return sign("unsubscribe", f"{customer_id}:{channel}", 16)
-
-
-def unsubscribe_url(customer_id: uuid.UUID, channel: str) -> str:
-    return (f"{settings.PUBLIC_BASE_URL}/baja?c={customer_id}&ch={channel}"
-            f"&t={unsubscribe_token(customer_id, channel)}")
-
-
 class UnsubscribeIn(BaseModel):
     c: uuid.UUID
     ch: str = Field(pattern="^(email|sms|whatsapp)$")
@@ -209,3 +193,20 @@ def unsubscribe(body: UnsubscribeIn, request: Request, db: Session = Depends(get
                 "unsubscribe_link")
     db.commit()
     return {"ok": True, "business": b.name, "channel": body.ch}
+
+
+@router.get("/cards/{serial}/wallet/apple.pkpass")
+def download_apple_pass(serial: str, k: str = Query(max_length=64), db: Session = Depends(get_db)):
+    from app.services.wallet import apple
+
+    card = _card_by_serial(db, serial, k)
+    if card.status != CardStatus.active:
+        raise NotFound("Tarjeta no activa")
+    if not apple.is_configured():
+        raise AppError("Apple Wallet todavía no está activado en esta plataforma", "wallet_not_configured", 503,
+                       details={"missing": apple.missing()})
+    apple.ensure_pass(db, card)
+    data = apple.build_pkpass(db, card)
+    db.commit()
+    return Response(data, media_type="application/vnd.apple.pkpass",
+                    headers={"Content-Disposition": f'attachment; filename="{serial}.pkpass"'})
