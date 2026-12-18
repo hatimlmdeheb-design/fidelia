@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+backend/data/
+node_modules/
+dist/
+*.pem
+*.p12
+secrets/
+.pytest_cache/
