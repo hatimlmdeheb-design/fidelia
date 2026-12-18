@@ -119,6 +119,9 @@ def provision_business(db: Session, data: BusinessCreate, actor: Actor) -> Provi
 
     program = build_program(tenant.id, business.id, data.program)
     db.add(program)
+    from app.services.automation import install_recommended
+
+    install_recommended(db, tenant.id, business.id)  # created disabled; the business turns them on
 
     admin, invite_url = _attach_admin(db, tenant, business, data.admin_name, str(data.admin_email), "owner")
     db.flush()

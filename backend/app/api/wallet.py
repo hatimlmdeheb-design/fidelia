@@ -84,13 +84,17 @@ def updated_serials(device_id: str, pass_type: str, passesUpdatedSince: str | No
                 .join(WalletPass, WalletPass.card_id == LoyaltyCard.id)
                 .join(WalletDeviceRegistration, WalletDeviceRegistration.pass_id == WalletPass.id)
                 .where(WalletDeviceRegistration.device_library_id == device_id, WalletPass.platform == "apple"))
-        if passesUpdatedSince and passesUpdatedSince.isdigit():
-            stmt = stmt.where(LoyaltyCard.updated_at > datetime.fromtimestamp(int(passesUpdatedSince), UTC))
+        if passesUpdatedSince:
+            try:
+                since = datetime.fromtimestamp(float(passesUpdatedSince), UTC)
+                stmt = stmt.where(LoyaltyCard.updated_at > since)
+            except ValueError:
+                pass
         rows = db.execute(stmt).all()
     if not rows:
         return Response(status_code=204)
     last = max(r.updated_at for r in rows)
-    return {"serialNumbers": [r.serial for r in rows], "lastUpdated": str(int(last.timestamp()))}
+    return {"serialNumbers": [r.serial for r in rows], "lastUpdated": f"{last.timestamp():.6f}"}
 
 
 @router.get("/apple/v1/passes/{pass_type}/{serial}")
@@ -100,7 +104,7 @@ def latest_pass(pass_type: str, serial: str, request: Request, authorization: st
     if not found:
         return Response(status_code=401)
     wp, card = found
-    last_modified = card.updated_at.replace(microsecond=0)
+    last_modified = card.updated_at.astimezone(UTC).replace(microsecond=0)
     ims = request.headers.get("if-modified-since")
     if ims:
         try:

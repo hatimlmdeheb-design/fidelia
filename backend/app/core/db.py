@@ -69,6 +69,7 @@ def rls_scope(db: Session, tenant_id: uuid.UUID | None = None, bypass: bool = Fa
     set_rls(db, tenant_id, bypass)
     try:
         yield
+        db.flush()  # pending writes made inside the scope must be sent under the scope's context
     finally:
         set_rls(db, previous.tenant_id, previous.bypass)
 

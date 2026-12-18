@@ -1,6 +1,7 @@
 """Request context: authentication, CSRF, tenant resolution (RLS) and permission checks."""
 
 import hmac
+import ipaddress
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -21,8 +22,12 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
 def client_ip(request: Request) -> str | None:
-    # Nginx sets X-Real-IP; uvicorn --proxy-headers handles X-Forwarded-For from trusted proxies.
-    return request.headers.get("x-real-ip") or (request.client.host if request.client else None)
+    """Nginx sets X-Real-IP (trusted: the API is only reachable through Nginx). Invalid values → None."""
+    raw = request.headers.get("x-real-ip") or (request.client.host if request.client else None)
+    try:
+        return str(ipaddress.ip_address(raw)) if raw else None
+    except ValueError:
+        return None
 
 
 @dataclass

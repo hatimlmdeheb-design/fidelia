@@ -151,7 +151,7 @@ def _event(kind: str, card: LoyaltyCard, **extra) -> dict:
 
 
 def _lock_card(db: Session, card_id: uuid.UUID) -> LoyaltyCard:
-    card = db.scalar(select(LoyaltyCard).where(LoyaltyCard.id == card_id).with_for_update())
+    card = db.scalar(select(LoyaltyCard).where(LoyaltyCard.id == card_id).with_for_update(of=LoyaltyCard))
     if not card:
         raise NotFound("Tarjeta no encontrada", "card_not_found")
     db.refresh(card)  # make sure we see the latest committed balances after acquiring the lock
