@@ -80,7 +80,11 @@ class Settings(BaseSettings):
     # ---- AI ----
     AI_PROVIDER: str = "anthropic"
     AI_API_KEY: str | None = None
-    AI_MODEL: str = "claude-sonnet-5-5"
+    AI_MODEL: str = "claude-opus-5-5"
+    AI_EFFORT: str = "medium"  # low | medium | high
+    AI_TIMEOUT_SECONDS: float = 90.0
+    # Monthly platform-wide AI budget in micro-euros (None = no cap). Per-tenant caps come from plan limits.
+    AI_MONTHLY_BUDGET_MICROS: int | None = None
 
     # ---- Rate limits (requests per window) ----
     RATE_LIMIT_LOGIN: str = "10/300"  # 10 attempts per 5 min per IP+email

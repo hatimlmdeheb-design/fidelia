@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Brand: OnLessonPro palette (navy / plum / cream / steel) */
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --color-navy-950: #08121D;
+  --color-navy-900: #0D1B2B;
+  --color-navy-800: #16283D;
+  --color-navy-700: #22384F;
+  --color-plum-50: #F8EEF2;
+  --color-plum-100: #F0DCE4;
+  --color-plum-500: #9B4668;
+  --color-plum-600: #833A57;
+  --color-plum-700: #6B2F47;
+  --color-cream-50: #FBF9F5;
+  --color-cream-100: #F4EFE6;
+  --color-cream-200: #E9E1D3;
+  --color-steel-100: #E3EAF2;
+  --color-steel-200: #C2D0E0;
+  --color-steel-400: #8FA3BA;
+  --color-brand-50: #F8EEF2;
+  --color-brand-100: #F0DCE4;
+  --color-brand-500: #833A57;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { background: var(--color-cream-50); }
+h1, .font-display { font-family: var(--font-display); font-optical-sizing: auto; }
+:focus-visible { outline: 2px solid var(--color-plum-600); outline-offset: 2px; }
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }

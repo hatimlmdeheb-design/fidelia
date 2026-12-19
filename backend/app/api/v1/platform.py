@@ -190,7 +190,7 @@ def get_business(business_id: uuid.UUID, ctx: Ctx = Depends(platform_ctx)):
             "current_period_end": sub.current_period_end, "price_monthly_cents": sub.price_monthly_cents,
             "stripe_subscription_id": sub.stripe_subscription_id},
         "programs": [ProgramOut.model_validate(p) for p in programs],
-        "employees": [{"id": e.id, "name": e.display_name or e.user.full_name, "email": e.user.email,
+        "employees": [{"id": e.id, "user_id": e.user_id, "name": e.display_name or e.user.full_name, "email": e.user.email,
                        "role": e.role.code, "status": e.status, "activated": bool(e.user.password_hash)}
                       for e in employees],
         "stats": stats,

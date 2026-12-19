@@ -9,7 +9,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api import wallet
-from app.api.v1 import auth, business, cards, crm, marketing, platform, platform_ops, public, stats
+from app.api.v1 import auth, business, cards, crm, marketing, platform, platform_ops, public, stats, support, ai as ai_api
 from app.core.config import settings
 from app.core.db import db_healthcheck
 from app.core.errors import install_error_handlers
@@ -53,7 +53,7 @@ def create_app() -> FastAPI:
 
     v1 = "/api/v1"
     for r in (auth.router, platform.router, platform_ops.router, business.router, cards.router, crm.router,
-              marketing.router, stats.router, public.router):
+              marketing.router, stats.router, public.router, support.router, ai_api.router):
         app.include_router(r, prefix=v1)
     app.include_router(wallet.router)
     from app.api.v1 import billing

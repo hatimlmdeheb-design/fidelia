@@ -122,7 +122,7 @@ def costs(ctx: Ctx = Depends(platform_ctx), period: str | None = None):
 
 class PriceIn(BaseModel):
     provider: str = Field(min_length=1, max_length=40)
-    metric: str = Field(pattern="^(email_sent|sms_sent|whatsapp_sent|ai_request)$")
+    metric: str = Field(pattern="^(email_sent|sms_sent|whatsapp_sent|ai_input_1k|ai_output_1k)$")
     country: str = Field("*", min_length=1, max_length=2)
     unit_cost_micros: int = Field(ge=0)
     currency: str = "EUR"
